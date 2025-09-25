@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Ular</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: white;
+      color: black;
+      text-align: center;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    .container {
+      background-color: rgba(255, 255, 255, 0.9);
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      width: 320px;
+      display: none;
+    }
+    #gameCanvas {
+      background-color: black;
+      border: 5px solid white;
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .row {
+      display: flex;
+      justify-content: center;
+    }
+    .control-btn {
+      width: 60px;
+      height: 60px;
+      font-size: 20px;
+      border-radius: 50%;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin: 5px;
+    }
+    .control-btn:hover {
+      background-color: #45a049;
+    }
+    .btn {
+      width: 100%;
+      padding: 10px;
+      background-color: #d9534f;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn:hover {
+      background-color: #c9302c;
+    }
+    .author-banner {
+      font-size: 20px;
+      font-weight: bold;
+      background-color: orange;
+      padding: 10px;
+      border-radius: 5px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="mainMenu" style="display: block;">
+    <h1>Menu Utama</h1>
+    <button class="btn" onclick="startGame()">Game Ular</button>
+    <div class="author-banner">Author : Thonxyzz404</div>
+  </div>
+  <div class="container" id="gameContainer">
+    <h1>Game Ular Makan Buah</h1>
+    <canvas id="gameCanvas" width="300" height="300"></canvas>
+    <div class="controls">
+      <div class="row">
+        <button class="control-btn" onclick="changeDirection('UP')">↑</button>
+      </div>
+      <div class="row">
+        <button class="control-btn" onclick="changeDirection('LEFT')">←</button>
+        <button class="control-btn" onclick="changeDirection('RIGHT')">→</button>
+      </div>
+      <div class="row">
+        <button class="control-btn" onclick="changeDirection('DOWN')">↓</button>
+      </div>
+    </div>
+    <button class="btn" onclick="resetGame()">Reset Game</button>
+    <button class="btn" onclick="exitGame()">Keluar</button>
+  </div>
+  <script>
+    function startGame() {
+      document.getElementById("mainMenu").style.display = "none";
+      document.getElementById("gameContainer").style.display = "block";
+      runGame();
+    }
+    function exitGame() {
+      document.getElementById("gameContainer").style.display = "none";
+      document.getElementById("mainMenu").style.display = "block";
+    }
+    let canvas = document.getElementById("gameCanvas");
+    let ctx = canvas.getContext("2d");
+    let snake = [{ x: 10, y: 10 }];
+    let direction = "RIGHT";
+    let food = generateFood();
+    let gameInterval;
+    let gameOver = false;
+    function runGame() {
+      clearInterval(gameInterval);
+      gameInterval = setInterval(updateGame, 200);
+    }
+    function updateGame() {
+      if (gameOver) return;
+      let head = { ...snake[0] };
+      if (direction === "UP") head.y -= 1;
+      if (direction === "DOWN") head.y += 1;
+      if (direction === "LEFT") head.x -= 1;
+      if (direction === "RIGHT") head.x += 1;
+      if (checkCollision(head)) {
+        gameOver = true;
+        alert("Game Over!");
+        return;
+      }
+      snake.unshift(head);
+      if (head.x === food.x && head.y === food.y) {
+        food = generateFood();
+      } else {
+        snake.pop();
+      }
+      drawGame();
+    }
+    function checkCollision(head) {
+      return (
+        head.x < 0 ||
+        head.x >= 30 ||
+        head.y < 0 ||
+        head.y >= 30 ||
+        snake.some(segment => segment.x === head.x && segment.y === head.y)
+      );
+    }
+    function generateFood() {
+      return {
+        x: Math.floor(Math.random() * 30),
+        y: Math.floor(Math.random() * 30)
+      };
+    }
+    function drawGame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "green";
+      snake.forEach(segment => ctx.fillRect(segment.x * 10, segment.y * 10, 10, 10));
+      ctx.fillStyle = "red";
+      ctx.fillRect(food.x * 10, food.y * 10, 10, 10);
+    }
+    function changeDirection(newDirection) {
+      if (newDirection === "UP" && direction !== "DOWN") direction = "UP";
+      if (newDirection === "DOWN" && direction !== "UP") direction = "DOWN";
+      if (newDirection === "LEFT" && direction !== "RIGHT") direction = "LEFT";
+      if (newDirection === "RIGHT" && direction !== "LEFT") direction = "RIGHT";
+    }
+    function resetGame() {
+      clearInterval(gameInterval);
+      snake = [{ x: 10, y: 10 }];
+      direction = "RIGHT";
+      food = generateFood();
+      gameOver = false;
+      runGame();
+    }
+  </script>
+</body>
+</html>
